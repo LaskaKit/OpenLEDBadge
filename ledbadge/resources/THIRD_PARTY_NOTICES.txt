@@ -1,0 +1,28 @@
+Open LED Badge is distributed under the GNU General Public License, version 3.
+The packaged program also contains the following third-party software:
+
+Python
+  Python Software Foundation License Version 2
+  https://www.python.org/
+
+Qt 6 and Qt for Python (PySide6, Shiboken6)
+  GNU Lesser General Public License, version 3 (LGPL v3)
+  The Qt libraries in this package are unmodified. Their source code is available
+  from https://download.qt.io/ and https://code.qt.io/. Because this program is
+  free software, you can rebuild it with your own Qt build using the packaging
+  scripts in the source distribution.
+
+pySerial
+  BSD 3-Clause License
+  https://github.com/pyserial/pyserial
+
+hidapi and cython-hidapi (Windows and macOS builds)
+  Used under the BSD-style license offered by the hidapi project
+  https://github.com/libusb/hidapi  https://github.com/trezor/cython-hidapi
+
+PyInstaller bootloader
+  GNU General Public License, version 2, with the PyInstaller bootloader exception
+  https://pyinstaller.org/
+
+The LaskaKit name, the LaskaKit logo and other laskakit.cz trademarks are not
+licensed under the GPL or any of the licences above.

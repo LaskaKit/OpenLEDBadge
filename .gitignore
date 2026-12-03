@@ -1,0 +1,9 @@
+# Copyright (C) 2026 LaskaKit
+# SPDX-License-Identifier: GPL-3.0-or-later
+build/
+dist/
+userdata/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

@@ -1,0 +1,109 @@
+# Copyright (C) 2026 LaskaKit
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Publishes a GitHub release when a version tag is pushed:
+#
+#   1. set __version__ in ledbadge/__init__.py, e.g. "0.3.0", and commit
+#   2. git tag v0.3.0 && git push origin v0.3.0
+#
+# The tag must match __version__. Tags with a hyphen (v0.3.0-rc1) become pre-releases.
+
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to (re)build and release, e.g. v0.3.0"
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  check-version:
+    name: Check version
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+      - id: v
+        run: |
+          tag="${{ inputs.tag || github.ref_name }}"
+          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' ledbadge/__init__.py)
+          if [ "$tag" != "v$version" ]; then
+            echo "::error::Tag $tag does not match __version__ = $version in ledbadge/__init__.py"
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check-version
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ needs.check-version.outputs.tag }}
+    secrets: inherit
+
+  publish:
+    name: Publish release
+    needs: [check-version, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.check-version.outputs.tag }}
+      - uses: actions/download-artifact@v4
+        with:
+          path: release
+          merge-multiple: true
+      - name: Checksums
+        working-directory: release
+        run: |
+          ls -la
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.check-version.outputs.tag }}
+          VERSION: ${{ needs.check-version.outputs.version }}
+        run: |
+          cat > notes.md <<EOF
+          ## Downloads
+
+          | System | App | Command-line tool |
+          |---|---|---|
+          | Linux x86_64 (X11 and Wayland) | \`OpenLedBadge-$VERSION-linux-x86_64\` | \`ledbadge-cli-$VERSION-linux-x86_64\` |
+          | Linux ARM64 | \`OpenLedBadge-$VERSION-linux-aarch64\` | \`ledbadge-cli-$VERSION-linux-aarch64\` |
+          | macOS (Apple silicon) | \`OpenLedBadge-$VERSION-macos-arm64.dmg\` | \`ledbadge-cli-$VERSION-macos-arm64\` |
+          | Windows 10 and 11 | \`OpenLedBadge-$VERSION-windows-x64.exe\` | \`ledbadge-cli-$VERSION-windows-x64.exe\` |
+
+          Each file is a single portable program; nothing needs to be installed. The Linux builds
+          need glibc 2.36 or newer (Debian 12+, Ubuntu 24.04+, Fedora 37+).
+
+          * **Linux:** make the file executable (\`chmod +x OpenLedBadge-*\`) and run it. For USB
+            access without root, install \`99-led-badge.rules\` from the repository (see README).
+          * **macOS:** open the .dmg and drag the app to Applications. The command-line tool
+            needs \`chmod +x\` after downloading.
+          * **Windows:** run the .exe. If SmartScreen warns, choose *More info* > *Run anyway*.
+
+          Verify downloads with \`SHA256SUMS.txt\`. Licensed under the GNU GPL v3.
+
+          EOF
+          prerelease=""
+          case "$TAG" in *-*) prerelease="--prerelease" ;; esac
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* --clobber
+          else
+            gh release create "$TAG" release/* --title "Open LED Badge $VERSION" \
+              --notes-file notes.md --generate-notes $prerelease --verify-tag
+          fi

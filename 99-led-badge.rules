@@ -1,0 +1,5 @@
+# Copyright (C) 2026 LaskaKit
+# SPDX-License-Identifier: GPL-3.0-or-later
+# LED name badge (USB 0416:5020): let the logged-in user write to it.
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0416", ATTRS{idProduct}=="5020", MODE="0660", TAG+="uaccess"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="0416", ATTRS{idProduct}=="5020", MODE="0660", TAG+="uaccess"

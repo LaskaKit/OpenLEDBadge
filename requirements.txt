@@ -1,0 +1,6 @@
+# Copyright (C) 2026 LaskaKit
+# SPDX-License-Identifier: GPL-3.0-or-later
+PySide6>=6.5
+pyserial>=3.5
+# Linux talks to /dev/hidraw directly; other systems need hidapi for USB.
+hidapi>=0.14; sys_platform != "linux"

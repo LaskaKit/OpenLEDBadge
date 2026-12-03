@@ -22,6 +22,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # The repository uses SHA-256 object IDs; see build.yml.
+  GIT_DEFAULT_HASH: sha256
+
 jobs:
   check-version:
     name: Check version

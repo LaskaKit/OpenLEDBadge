@@ -28,8 +28,11 @@ concurrency:
   group: ${{ github.workflow }}-build-${{ github.ref }}
   cancel-in-progress: ${{ github.workflow == 'Build' }}
 
-env:
+  env:
   PYTHON_VERSION: "3.12"
+  # The repository uses SHA-256 object IDs. actions/checkout runs "git init", which
+  # would otherwise create a SHA-1 repository and fail with "mismatched algorithms".
+  GIT_DEFAULT_HASH: sha256
 
 jobs:
   test:

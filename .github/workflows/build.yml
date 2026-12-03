@@ -100,10 +100,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-14
+          # "macos-latest" follows GitHub's current Apple-silicon image, so the job keeps
+          # working when older images (such as macos-14) are retired.
+          - runner: macos-latest
             arch: arm64
-          # For an Intel build, add an Intel runner here (for example "macos-15-intel"
-          # where available), or use TARGET_ARCH: universal2 with a universal2 Python.
     runs-on: ${{ matrix.runner }}
     env:
       # Optional signing and notarisation. Leave the secrets unset for an ad-hoc signed build.

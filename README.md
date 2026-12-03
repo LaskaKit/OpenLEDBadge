@@ -22,7 +22,7 @@ Run it on the system you are building for:
 | System                          | Command                                                            | Result                                          |
 |---------------------------------|--------------------------------------------------------------------|-------------------------------------------------|
 | Linux (X11 and Wayland)         | `packaging/build_linux.sh`                                         | `dist/OpenLedBadge-<version>-linux-x86_64`      |
-| macOS 11+                       | `packaging/build_macos.sh`                                         | `dist/OpenLedBadge.app`, plus `.dmg` and `.zip` |
+| macOS 14+                       | `packaging/build_macos.sh`                                         | `dist/OpenLedBadge.app`, plus `.dmg` and `.zip` |
 | Windows 10 and 11               | `powershell -ExecutionPolicy Bypass -File packaging\build_windows.ps1` | `dist\OpenLedBadge-<version>-windows-x64.exe`   |
 
 Notes:
@@ -73,9 +73,6 @@ sudo udevadm trigger
 Then unplug the badge and plug it back in. For serial badges, add yourself to the
 `dialout` group (`sudo usermod -aG dialout $USER`) and log out and back in.
 
-Then open **Badge > Settings** and pick `~/badge-original/fontlib` (or put a `fontlib`
-folder next to `main.py` and it is found on its own).
-
 ## Portable data
 
 Settings and the last session are stored in a `userdata` folder next to the app when that
@@ -91,7 +88,7 @@ as the original did.
 | Per message: speed 1-8, 9 display modes, flash, border ("lamp")  | Same                                                     |
 | Global brightness 100/75/50/25%                                  | Same                                                     |
 | Text with system fonts (font, size, bold, italic, up/down shift) | Same                                                     |
-| "Auto" pixel fonts for ASCII/CJK, "Fall" rotated CJK             | Same, when the font folder is set (see above)            |
+| "Auto" pixel fonts for ASCII/CJK, "Fall" rotated CJK             | Same, when the font folder is set                        |
 | Per-character colours on RGB badges (7 colours)                  | Same                                                     |
 | 16 insertable icons (`~0`..`~f`)                                 | 16 icons, new designs                                    |
 | Pixel editing (left draws, right erases)                         | Same, plus zoom and line drawing while dragging          |

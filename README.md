@@ -45,40 +45,7 @@ Notes:
 * The portable `userdata` folder is created next to the executable (Linux, Windows). On macOS
   settings go to `~/Library/Application Support`.
 
-## GitHub Actions
-
-* **Build** (`.github/workflows/build.yml`) runs on every push and pull request: the tests,
-  then the Linux (x86_64 and ARM64), macOS (Apple silicon) and Windows builds. The files are
-  attached to the workflow run as artifacts.
-* **Release** (`.github/workflows/release.yml`) publishes a GitHub release. To release:
-
-  ```bash
-  # 1. set __version__ = "0.3.0" in ledbadge/__init__.py and commit
-  git tag v0.3.0
-  git push origin v0.3.0
-  ```
-
-  The tag must match `__version__`, or the release stops. It builds everything, adds
-  `SHA256SUMS.txt`, and creates the release with download notes. A tag with a hyphen
-  (`v0.3.0-rc1`) makes a pre-release. To rebuild an existing tag, run the workflow by hand
-  from the Actions tab.
-
-Optional repository secrets for signed and notarised macOS builds (without them the macOS
-build is ad-hoc signed):
-
-| Secret                       | Content                                                         |
-|------------------------------|-----------------------------------------------------------------|
-| `MACOS_CERTIFICATE_P12`      | "Developer ID Application" certificate and key, `.p12`, base64  |
-| `MACOS_CERTIFICATE_PASSWORD` | password of the `.p12`                                          |
-| `MACOS_SIGNING_IDENTITY`     | e.g. `Developer ID Application: LaskaKit s.r.o. (TEAMID)`       |
-| `APPLE_ID`                   | Apple ID used for notarisation                                  |
-| `APPLE_TEAM_ID`              | Apple developer team ID                                         |
-| `APPLE_APP_PASSWORD`         | app-specific password for that Apple ID                         |
-
-The ARM64 Linux job uses GitHub's `ubuntu-24.04-arm` runners, which are free for public
-repositories. Remove that matrix entry in `build.yml` if the repository is private.
-
-## Running from source (Fedora / Ultramarine)
+## Running from source
 
 ```bash
 ./run.sh
@@ -105,17 +72,6 @@ sudo udevadm trigger
 
 Then unplug the badge and plug it back in. For serial badges, add yourself to the
 `dialout` group (`sudo usermod -aG dialout $USER`) and log out and back in.
-
-### Optional: the badge's own pixel fonts
-
-By default text is drawn with your system fonts. The original software also had pixel fonts
-for ASCII, Chinese, Japanese and Korean (and rotated CJK glyphs). They are not included here,
-but the app can read them from your copy of the original installer:
-
-```bash
-sudo dnf install msitools
-msiextract -C ~/badge-original "BMPBadgeSetup.msi"
-```
 
 Then open **Badge > Settings** and pick `~/badge-original/fontlib` (or put a `fontlib`
 folder next to `main.py` and it is found on its own).
